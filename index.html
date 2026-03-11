@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Monetag Auto Back Ads</title>
+<script src='//libtl.com/sdk.js' data-zone='10715218' data-sdk='show_10715218'></script>
+<style>
+body{background:#121212;color:#fff;font-family:Arial,sans-serif;display:flex;justify-content:center;align-items:center;min-height:100vh;margin:0;}
+.container{width:100%;max-width:500px;background:#1f1f1f;border-radius:15px;padding:20px;text-align:center;position:relative;}
+.header{background:linear-gradient(90deg,#00c853,#ff6d00);padding:15px;border-radius:10px;margin-bottom:20px;}
+.stat{background:rgba(255,255,255,0.05);padding:15px;border-radius:10px;margin:10px 0;}
+.value{font-size:24px;font-weight:bold;color:#00c853;margin-top:5px;}
+button{width:100%;padding:15px;margin:10px 0;border:none;border-radius:10px;font-size:16px;cursor:pointer;color:white;}
+.btn-primary{background:#00c853;}
+.btn-secondary{background:#ff6d00;}
+#countdown{position:absolute;top:10px;right:10px;background:rgba(0,0,0,0.7);padding:10px 15px;border-radius:10px;font-size:16px;display:none;}
+</style>
+</head>
+<body>
+<div class="container">
+<div class="header"><h2>Monetag Auto Back Ads</h2></div>
+
+<div id="countdown">Auto Back in: 18s</div>
+
+<div class="stat">
+Watched Ads
+<div class="value" id="watched">0</div>
+</div>
+<div class="stat">
+Earned Points
+<div class="value" id="points">0.00</div>
+</div>
+
+<button class="btn-primary" onclick="watchAd()">Watch Ad</button>
+<button class="btn-secondary" id="autoBtn" onclick="toggleAutoAds()">Start Auto Ads</button>
+</div>
+
+<script>
+let watched=0, points=0, autoAdsInterval=null;
+const POINTS_PER_AD=0.5;
+const COUNTDOWN_TIME=18;
+
+function updateUI(){document.getElementById("watched").innerText=watched; document.getElementById("points").innerText=points.toFixed(2);}
+function startCountdown(callback){
+    let countdownEl=document.getElementById("countdown");
+    let time=COUNTDOWN_TIME;
+    countdownEl.style.display="block";
+    countdownEl.innerText=`Auto Back in: ${time}s`;
+    let timer=setInterval(()=>{
+        time--;
+        countdownEl.innerText=`Auto Back in: ${time}s`;
+        if(time<=0){
+            clearInterval(timer);
+            countdownEl.style.display="none";
+            callback(); // safe auto back
+        }
+    },1000);
+}
+
+// Safe auto back using redirect (works even if ad overlay blocks history.back)
+function safeAutoBack(){ window.location.href = "about:blank"; }
+
+function watchAd(){
+    if(typeof show_10715218==='function'){
+        show_10715218().then(()=>{
+            watched++;
+            points+=POINTS_PER_AD;
+            updateUI();
+            startCountdown(safeAutoBack);
+        }).catch(()=>{console.log("Ad not available")});
+    }
+}
+
+// Auto Ads
+function toggleAutoAds(){
+    const btn=document.getElementById("autoBtn");
+    if(autoAdsInterval){
+        clearInterval(autoAdsInterval);
+        autoAdsInterval=null;
+        btn.innerText="Start Auto Ads";
+    }else{
+        watchAd(); // first ad immediately
+        autoAdsInterval=setInterval(watchAd,20000); // new ad every 20 sec
+        btn.innerText="Auto Ads Running...";
+    }
+}
+</script>
+</body>
+</html>
